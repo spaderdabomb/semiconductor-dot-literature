@@ -4,6 +4,7 @@ import React, { useMemo } from "react";
 import type { LiteratureEntry } from "@/lib/types";
 import { tagChipClass, tagKey, tagLabel, deriveTags } from "@/lib/tags";
 import { formatAuthors } from "@/lib/reference";
+import { canonicalInstitution } from "@/lib/institutionCanonical";
 
 function kvRow(label: React.ReactNode, value: React.ReactNode) {
   if (value === undefined || value === null || value === "") return null;
@@ -267,8 +268,24 @@ export function LiteratureCard(props: {
     () => formatAuthors(entry.authors),
     [entry.authors]
   );
+
+  const fullReferenceLine = useMemo(() => {
+    const parts: string[] = [];
+
+    if (authorsLine) parts.push(authorsLine);
+    if (entry.title) parts.push(`"${entry.title}."`);
+    if (entry.reference) parts.push(entry.reference);
+
+    return parts.join(", ").replace('".,', '".');
+  }, [authorsLine, entry.title, entry.reference]);
+
+
   const substrateLine = joinOrEmpty(entry.substrateType);
   const qubitLine = joinOrEmpty(entry.qubitType);
+  const displayInstitutions = useMemo(
+    () => (entry.institutions ?? []).map(canonicalInstitution),
+    [entry.institutions]
+  );
 
   return (
     <div
@@ -277,11 +294,7 @@ export function LiteratureCard(props: {
     >
       <div className="p-4">
         <div className="text-sm text-slate-100 leading-snug">
-          <span className="font-semibold">
-            {authorsLine}
-            {authorsLine ? ", " : ""}
-            {entry.reference}
-          </span>
+          <span className="font-semibold">{fullReferenceLine}</span>
         </div>
 
         <div className="mt-3 flex flex-wrap gap-2">{tagChips}</div>
@@ -336,10 +349,10 @@ export function LiteratureCard(props: {
               {kvRow("Title", entry.title)}
               {kvRow("Authors", entry.authors.join(", "))}
               {kvRow("Year", entry.yearPublished)}
-              {kvRow("Institutions", entry.institutions.join(", "))}
+              {kvRow("Institutions", displayInstitutions.join(", "))}
               {kvRow("Journal", entry.journal)}
               {kvRow("Main Result", entry.mainResult)}
-              {kvRow("Reference", entry.reference)}
+              {kvRow("Reference", fullReferenceLine)}
 
               {substrateLine ? kvRow("Substrate", substrateLine) : null}
               {qubitLine ? kvRow("Qubit Type", qubitLine) : null}

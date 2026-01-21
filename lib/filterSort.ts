@@ -1,4 +1,5 @@
 import type { FilterState, LiteratureEntry, SortKey, Tag, TagGroupMode } from "./types";
+import { canonicalInstitution } from "@/lib/institutionCanonical"; // <-- ADD
 
 function norm(s: string): string {
   return s.trim().toLowerCase();
@@ -16,7 +17,7 @@ function entrySearchHaystack(e: LiteratureEntry): string {
       e.journal,
       e.reference,
       e.mainResult,
-      e.institutions.join(" "),
+      e.institutions.map(canonicalInstitution).join(" "),
       e.generalTags.join(" "),
       (e.substrateType ?? []).join(" "),
       (e.qubitType ?? []).join(" "),
@@ -48,7 +49,6 @@ function matchesGeneralTags(
   return selected.some((t) => set.has(t));
 }
 
-
 export function matchesFilters(e: LiteratureEntry, f: FilterState): boolean {
   if (f.yearMin !== null && e.yearPublished < f.yearMin) return false;
   if (f.yearMax !== null && e.yearPublished > f.yearMax) return false;
@@ -57,19 +57,17 @@ export function matchesFilters(e: LiteratureEntry, f: FilterState): boolean {
   if (!overlaps(e.qubitType, f.selectedQubitTypes)) return false;
 
   if (f.selectedInstitutions.length > 0) {
-    const instSet = new Set(e.institutions.map(norm));
-    if (!f.selectedInstitutions.some((x) => instSet.has(norm(x)))) return false;
+    const instSet = new Set(e.institutions.map((x) => norm(canonicalInstitution(x))));
+    if (
+      !f.selectedInstitutions.some((x) =>
+        instSet.has(norm(canonicalInstitution(x)))
+      )
+    )
+      return false;
   }
 
-  if (
-    !matchesGeneralTags(
-      e.generalTags,
-      f.selectedGeneralTags,
-      f.generalMatchMode,
-    )
-  )
+  if (!matchesGeneralTags(e.generalTags, f.selectedGeneralTags, f.generalMatchMode))
     return false;
-
 
   if (f.search.trim().length > 0) {
     const hay = entrySearchHaystack(e);
@@ -78,7 +76,6 @@ export function matchesFilters(e: LiteratureEntry, f: FilterState): boolean {
 
   return true;
 }
-
 
 export function sortEntries(entries: LiteratureEntry[], sortKey: SortKey): LiteratureEntry[] {
   const arr = [...entries];
@@ -100,8 +97,6 @@ export function sortEntries(entries: LiteratureEntry[], sortKey: SortKey): Liter
       case "journalAsc":
         return a.journal.localeCompare(b.journal) || b.yearPublished - a.yearPublished;
 
-      // If SortKey still contains "piAsc" from older code, keep this as a safe fallback
-      // so the app doesn't crash. It just behaves like authorAsc now.
       case "piAsc":
         return aFA.localeCompare(bFA) || b.yearPublished - a.yearPublished;
 
@@ -128,7 +123,9 @@ export function yearsRange(entries: LiteratureEntry[]): { min: number; max: numb
 
 export function institutionsList(entries: LiteratureEntry[]): string[] {
   const set = new Set<string>();
-  for (const e of entries) for (const inst of e.institutions) set.add(inst);
+  for (const e of entries) {
+    for (const inst of e.institutions) set.add(canonicalInstitution(inst)); // <-- CHANGE
+  }
   return [...set].sort((a, b) => a.localeCompare(b));
 }
 

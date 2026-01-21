@@ -35,7 +35,7 @@ export function SidebarFilters(props: {
   const f = props.filters;
 
   return (
-    <div className="h-full w-[340px] flex-none border-r border-slate-800 bg-slate-950/60">
+    <div className="h-screen w-[340px] flex-none overflow-y-auto border-r border-slate-800 bg-slate-950/60">
       <div className="p-4">
         <div className="text-sm font-extrabold text-slate-100">Filters</div>
         <div className="mt-1 text-xs text-slate-400">

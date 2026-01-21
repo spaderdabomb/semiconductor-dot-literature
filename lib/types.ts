@@ -1,4 +1,4 @@
-export type SubstrateType = "SiMOS" | "SiGe" | "Ge" | "GaAs" | "Donor";
+export type SubstrateType = "SiMOS" | "SiGe" | "Ge" | "GaAs" | "Donor" | "Other";
 export type QubitType =
   | "Loss-DiVincenzo"
   | "Exchange Only"
@@ -6,7 +6,8 @@ export type QubitType =
   | "Hybrid"
   | "Charge"
   | "RX"
-  | "XRX";
+  | "XRX"
+  | "Donor";
 
 export type GeneralTag =
   | "Readout"
@@ -19,7 +20,8 @@ export type GeneralTag =
   | "Fabrication"
   | "Dynamic Decoupling"
   | "Review Article"
-  | "Foundational";
+  | "Foundational"
+  | "Thermometry";
 
 export type Tag =
   | { kind: "General"; value: GeneralTag }
@@ -71,6 +73,7 @@ export type ReadoutMethod =
   | "elzerman"        // energy-selective tunneling
   | "psb"             // Pauli spin blockade
   | "reflectometry"   // RF gate / SET reflectometry
+  | "dispersive"      // dispersive readout via resonator
   | "other";
 
 export type ReadoutProtocol =

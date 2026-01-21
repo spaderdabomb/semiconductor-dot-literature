@@ -1,23 +1,26 @@
 import type { GeneralTag, QubitType, SubstrateType, Tag, TagGroupMode, LiteratureEntry } from "./types";
 
 export const GENERAL_TAGS: readonly GeneralTag[] = [
+  "Foundational",
+  "Review Article",
+  "Experimental",
   "Readout",
   "One Qubit",
   "Two Qubit",
   "Multi Qubit (3+)",
   "Model",
-  "Experimental",
   "Measurement Technique",
   "Fabrication",
   "Dynamic Decoupling",
-  "Review Article",
-  "Foundational",
 ];
 
 export const SUBSTRATE_TYPES: readonly SubstrateType[] = [
   "SiMOS",
   "SiGe",
   "Ge",
+  "GaAs",
+  "Donor",
+  "Other",
 ];
 
 export const QUBIT_TYPES: readonly QubitType[] = [
@@ -28,6 +31,7 @@ export const QUBIT_TYPES: readonly QubitType[] = [
   "Charge",
   "RX",
   "XRX",
+  "Donor",
 ];
 
 export function tagKey(t: Tag): string {
